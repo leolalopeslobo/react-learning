@@ -1,0 +1,512 @@
+import React, { useState } from 'react';
+import { useForm, useFieldArray, Controller } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus, faTrash, faUpload, faArrowUp, faArrowDown, faMinus, faSearch } from '@fortawesome/free-solid-svg-icons';
+import Select from 'react-select';
+
+const schema = yup.object({
+    courseId: yup.number().required('Course ID is required'),
+    fullName: yup.string().required('Full name is required'),
+    shortName: yup.string().required('Short name is required'),
+    displayName: yup.string().required('Display name is required'),
+    summary: yup.string().required('Summary is required'),
+    startDate: yup.date().required('Start Date is required'),
+    endDate: yup.date().required('End Date is required'),
+    courseImage: yup.string().required('Course Image is required'),
+    visibleToStudents: yup.number().oneOf([0, 1]).default(1),
+    about: yup.string().required('About is required'),
+    author: yup.string().required('Author is required'),
+    difficulty: yup.number().required('Difficulty is required'),
+    objectives: yup.string().required('Objectives is required'),
+    moduleDuration: yup.date().required('Module Duration is required'),
+    tags: yup.string().required('Tags is required'),
+    moduleOrderEnabled: yup.number().oneOf([0, 1]).default(0)
+});
+
+const CourseInformationForm = () => {
+    const [selectedModules, setSelectedModules] = useState([]);
+    const [searchTerm, setSearchTerm] = useState('');
+
+    const { register, handleSubmit, control, formState: { errors } } = useForm({
+        resolver: yupResolver(schema),
+        defaultValues: {
+            references: [{ name: '', type: 'Image', link: '' }],
+            visibleToStudents: 1,
+            moduleOrderEnabled: 0
+        }
+    });
+
+    const { fields, append, remove } = useFieldArray({
+        control,
+        name: 'references'
+    });
+
+    const onSubmit = (data) => {
+        console.log(data);
+    };
+
+    const difficultyOptions = [
+        { value: 1, label: 'Beginner' },
+        { value: 2, label: 'Intermediate' },
+        { value: 3, label: 'Advanced' }
+    ];
+
+    const filetype = [
+        { value: 'Image', label: 'Image' },
+        { value: 'Video', label: 'Video' },
+        { value: 'Document', label: 'Document' },
+    ];
+
+    // Mock data for available modules
+    const availableModules = [
+        { id: 1, name: 'Introduction', status: 'Draft', color: 'secondary' },
+        { id: 2, name: 'Setup Phase', status: 'Published', color: 'primary' },
+        { id: 3, name: 'Basic Cybersecurity', status: 'Draft', color: 'secondary' },
+        { id: 4, name: 'Advanced Concepts', status: 'Published', color: 'primary' },
+        { id: 5, name: 'Network Security', status: 'Published', color: 'primary' },
+        { id: 6, name: 'Cyber Security', status: 'Draft', color: 'secondary' },
+        { id: 7, name: 'Penetration', status: 'Published', color: 'primary' },
+        { id: 8, name: 'Linux Basics', status: 'Draft', color: 'secondary' },
+        { id: 9, name: 'System Security', status: 'Published', color: 'primary' }
+    ];
+
+    const handleSearch = (e) => {
+        setSearchTerm(e.target.value);
+        // Empty function as requested
+    };
+
+    const addModule = (module) => {
+        if (!selectedModules.find(m => m.id === module.id)) {
+            setSelectedModules([...selectedModules, module]);
+        }
+    };
+
+    const removeModule = (moduleId) => {
+        setSelectedModules(selectedModules.filter(m => m.id !== moduleId));
+    };
+
+    const moveModuleUp = (index) => {
+        if (index > 0) {
+            const newModules = [...selectedModules];
+            [newModules[index], newModules[index - 1]] = [newModules[index - 1], newModules[index]];
+            setSelectedModules(newModules);
+        }
+    };
+
+    const moveModuleDown = (index) => {
+        if (index < selectedModules.length - 1) {
+            const newModules = [...selectedModules];
+            [newModules[index], newModules[index + 1]] = [newModules[index + 1], newModules[index]];
+            setSelectedModules(newModules);
+        }
+    };
+
+    return (
+        <div className="container p-4">
+            <div className="row justify-content-center">
+                <div className="col-12">
+                    {/* Basic Course Information */}
+                    <div className="bg-white p-4 rounded shadow-sm mb-4">
+                        <h4 className="mb-4">Basic Course Information</h4>
+                        <form onSubmit={handleSubmit(onSubmit)}>
+                            <div className="mb-3">
+                                <div className="mb-1">
+                                    Course ID<span className="text-danger">*</span>
+                                </div>
+                                <input type="number" className="form-control" placeholder="Enter Course ID"
+                                    {...register("courseId")} />
+                                <div style={{ height: "10px" }}>
+                                    {errors.courseId?.message ? (<span className="text-danger small">{errors.courseId.message}</span>) : null}
+                                </div>
+                            </div>
+
+                            <div className="mb-3">
+                                <div className="mb-1">
+                                    Full name<span className="text-danger">*</span>
+                                </div>
+                                <input type="text" className="form-control" placeholder="Enter Full name"
+                                    {...register("fullName")} />
+                                <div style={{ height: "10px" }}>
+                                    {errors.fullName?.message ? (<span className="text-danger small">{errors.fullName.message}</span>) : null}
+                                </div>
+                            </div>
+
+                            <div className="mb-3">
+                                <div className="mb-1">
+                                    Short name<span className="text-danger">*</span>
+                                </div>
+                                <input type="text" className="form-control" placeholder="Enter Short name"
+                                    {...register("shortName")} />
+                                <div style={{ height: "10px" }}>
+                                    {errors.shortName?.message ? (<span className="text-danger small">{errors.shortName.message}</span>) : null}
+                                </div>
+                            </div>
+
+                            <div className="mb-3">
+                                <div className="mb-1">
+                                    Display name<span className="text-danger">*</span>
+                                </div>
+                                <input type="text" className="form-control" placeholder="Enter Display name"
+                                    {...register("displayName")} />
+                                <div style={{ height: "10px" }}>
+                                    {errors.displayName?.message ? (<span className="text-danger small">{errors.displayName.message}</span>) : null}
+                                </div>
+                            </div>
+
+                            <div className="mb-3">
+                                <div className="mb-1">
+                                    Summary<span className="text-danger">*</span>
+                                </div>
+                                <textarea rows={4} className="form-control" placeholder="Write description"
+                                    {...register("summary")} />
+                                <div style={{ height: "10px" }}>
+                                    {errors.summary?.message ? (<span className="text-danger small">{errors.summary.message}</span>) : null}
+                                </div>
+                            </div>
+
+                            <div className="row mb-3">
+                                <div className="col-md-6">
+                                    <div className="mb-1">
+                                        Start Date<span className="text-danger">*</span>
+                                    </div>
+                                    <input type="date" className="form-control"
+                                        {...register("startDate")} />
+                                    <div style={{ height: "10px" }}>
+                                        {errors.startDate?.message ? (<span className="text-danger small">{errors.startDate.message}</span>) : null}
+                                    </div>
+                                </div>
+                                <div className="col-md-6">
+                                    <div className="mb-1">
+                                        End Date<span className="text-danger">*</span>
+                                    </div>
+                                    <input type="date" className="form-control"
+                                        {...register("endDate")} />
+                                    <div style={{ height: "10px" }}>
+                                        {errors.endDate?.message ? (<span className="text-danger small">{errors.endDate.message}</span>) : null}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="mb-3">
+                                <div className="mb-1">
+                                    Course Image<span className="text-danger">*</span>
+                                </div>
+                                <div className="border border-dashed rounded p-5 text-center bg-light">
+                                    <FontAwesomeIcon icon={faUpload} size="2x" className="text-muted mb-2" />
+                                    <div className="text-muted">Drag a file here or browse to upload</div>
+                                </div>
+                                <input type="text" className="form-control mt-2" placeholder="Image URL"
+                                    {...register("courseImage")} />
+                                <div style={{ height: "10px" }}>
+                                    {errors.courseImage?.message ? (<span className="text-danger small">{errors.courseImage.message}</span>) : null}
+                                </div>
+                            </div>
+
+                            <div className="mb-3 d-flex justify-content-between align-items-center">
+                                <span>Visible to Students</span>
+                                <div className="form-check form-switch">
+                                    <Controller
+                                        name="visibleToStudents"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <input
+                                                className="form-check-input"
+                                                type="checkbox"
+                                                checked={field.value === 1}
+                                                onChange={(e) => field.onChange(e.target.checked ? 1 : 0)}
+                                            />
+                                        )}
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Course Details */}
+                            <div className="bg-white p-4 rounded shadow-sm mb-4">
+                                <h4 className="mb-4">Course Details</h4>
+
+                                <div className="mb-3">
+                                    <div className="mb-1">
+                                        About<span className="text-danger">*</span>
+                                    </div>
+                                    <textarea rows={4} className="form-control" placeholder="Provide detailed information about the course"
+                                        {...register("about")} />
+                                    <div style={{ height: "10px" }}>
+                                        {errors.about?.message ? (<span className="text-danger small">{errors.about.message}</span>) : null}
+                                    </div>
+                                </div>
+
+                                <div className="mb-3">
+                                    <div className="mb-1">
+                                        Author<span className="text-danger">*</span>
+                                    </div>
+                                    <input type="text" className="form-control" placeholder="Enter Author name"
+                                        {...register("author")} />
+                                    <div style={{ height: "10px" }}>
+                                        {errors.author?.message ? (<span className="text-danger small">{errors.author.message}</span>) : null}
+                                    </div>
+                                </div>
+
+                                <div className="mb-3">
+                                    <div className="mb-1">
+                                        Difficulty<span className="text-danger">*</span>
+                                    </div>
+                                    <Controller
+                                        name="difficulty"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <Select
+                                                {...field}
+                                                options={difficultyOptions}
+                                                placeholder="Select Difficulty Level"
+                                                isClearable={true}
+                                                isSearchable={true}
+                                                onChange={option => field.onChange(option ? Number(option.value) : undefined)}
+                                                value={difficultyOptions.find(opt => opt.value === field.value) || null}
+                                            />
+                                        )}
+                                    />
+                                    <div style={{ height: "10px" }}>
+                                        {errors.difficulty?.message ? (<span className="text-danger small">{errors.difficulty.message}</span>) : null}
+                                    </div>
+                                </div>
+
+                                <div className="mb-3">
+                                    <div className="mb-1 d-flex align-items-center justify-content-between">
+                                        <span>
+                                            References<span className="text-danger">*</span>
+                                        </span>
+                                        <button
+                                            type="button"
+                                            className="btn btn-link btn-sm p-0 text-primary"
+                                            onClick={() => append({ name: '', type: 'Image', link: '' })}
+                                        >
+                                            + Add Reference
+                                        </button>
+                                    </div>
+
+                                    {fields.map((field, index) => (
+                                        <div
+                                            key={field.id}
+                                            className="row mb-2 align-items-end bg-light p-3 rounded"
+                                            style={{ border: '1px dotted #6c757d' }}
+                                        >
+                                            <div className="col-md-3">
+                                                <div className="mb-1 small">Name</div>
+                                                <input type="text" className="form-control form-control-sm" placeholder="Reference name" {...register(`references.${index}.name`)} />
+                                            </div>
+                                            <div className="col-md-3">
+                                                <div className="mb-1 small">Type</div>
+                                                <Controller
+                                                    name={`references.${index}.type`}
+                                                    control={control}
+                                                    render={({ field }) => (
+                                                        <Select
+                                                            {...field}
+                                                            options={filetype}
+                                                            value={filetype.find(opt => opt.value === field.value) || null}
+                                                            onChange={(selected) => field.onChange(selected ? selected.value : '')}
+                                                            styles={{
+                                                                control: (baseStyles) => ({
+                                                                    ...baseStyles,
+                                                                    minHeight: '31px',
+                                                                    fontSize: '14px',
+                                                                }),
+                                                            }}
+                                                        />
+                                                    )}
+                                                />
+                                            </div>
+                                            <div className="col-md-5">
+                                                <div className="mb-1 small">Link</div>
+                                                <input
+                                                    type="text"
+                                                    className="form-control form-control-sm"
+                                                    placeholder="https://"
+                                                    {...register(`references.${index}.link`)}
+                                                />
+                                            </div>
+                                            <div className="col-md-1">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-link btn-sm p-0 text-danger"
+                                                    onClick={() => remove(index)}
+                                                >
+                                                    <FontAwesomeIcon icon={faTrash} />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div className="mb-3">
+                                    <div className="mb-1">
+                                        Objectives<span className="text-danger">*</span>
+                                    </div>
+                                    <textarea rows={3} className="form-control" placeholder="List the learning objectives"
+                                        {...register("objectives")} />
+                                    <div style={{ height: "10px" }}>
+                                        {errors.objectives?.message ? (<span className="text-danger small">{errors.objectives.message}</span>) : null}
+                                    </div>
+                                </div>
+
+                                <div className="mb-3">
+                                    <div className="mb-1">
+                                        Module Duration<span className="text-danger">*</span>
+                                    </div>
+                                    <input type="date" className="form-control"
+                                        {...register("moduleDuration")} />
+                                    <div style={{ height: "10px" }}>
+                                        {errors.moduleDuration?.message ? (<span className="text-danger small">{errors.moduleDuration.message}</span>) : null}
+                                    </div>
+                                </div>
+
+                                <div className="mb-3">
+                                    <div className="mb-1">
+                                        Tags<span className="text-danger">*</span>
+                                    </div>
+                                    <input type="text" className="form-control" placeholder="Enter tags separated by commas"
+                                        {...register("tags")} />
+                                    <div className="d-flex flex-wrap mt-2">
+                                        <span className="badge bg-secondary me-2 mb-2">Cybersecurity</span>
+                                        <span className="badge bg-secondary me-2 mb-2">Network Security</span>
+                                        <span className="badge bg-secondary me-2 mb-2">Hacking</span>
+                                    </div>
+                                    <div style={{ height: "10px" }}>
+                                        {errors.tags?.message ? (<span className="text-danger small">{errors.tags.message}</span>) : null}
+                                    </div>
+                                </div>
+
+                                <div className="mb-3 d-flex justify-content-between align-items-center">
+                                    <span>Module Order Enabled</span>
+                                    <div className="form-check form-switch">
+                                        <Controller
+                                            name="moduleOrderEnabled"
+                                            control={control}
+                                            render={({ field }) => (
+                                                <input
+                                                    className="form-check-input"
+                                                    type="checkbox"
+                                                    checked={field.value === 1}
+                                                    onChange={(e) => field.onChange(e.target.checked ? 1 : 0)}
+                                                />
+                                            )}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Select Module */}
+                            <div className="bg-white p-4 rounded shadow-sm mb-4">
+                                <h4 className="mb-4">Select Module</h4>
+                                
+                                <div className="row">
+                                    <div className="col-md-6">
+                                        <div className="mb-3">
+                                            <div className="mb-1">Module</div>
+                                            <div className="input-group">
+                                                <input
+                                                    type="text"
+                                                    className="form-control"
+                                                    placeholder="Search modules..."
+                                                    value={searchTerm}
+                                                    onChange={handleSearch}
+                                                />
+                                                <span className="input-group-text">
+                                                    <FontAwesomeIcon icon={faSearch} />
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div className="border rounded p-3" style={{ maxHeight: '400px', overflowY: 'auto' }}>
+                                            {availableModules.map((module) => (
+                                                <div key={module.id} className="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                                                    <div>
+                                                        <div className="fw-bold">{module.name}</div>
+                                                        <span className={`badge bg-${module.color}`}>{module.status}</span>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-sm btn-outline-primary"
+                                                        onClick={() => addModule(module)}
+                                                        disabled={selectedModules.find(m => m.id === module.id)}
+                                                    >
+                                                        <FontAwesomeIcon icon={faPlus} />
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div className="col-md-6">
+                                        <div className="mb-3">
+                                            <div className="mb-1">Selected Modules</div>
+                                        </div>
+
+                                        <div className="border rounded p-3" style={{ maxHeight: '400px', overflowY: 'auto' }}>
+                                            {selectedModules.length === 0 ? (
+                                                <div className="text-center text-muted py-4">No modules selected</div>
+                                            ) : (
+                                                selectedModules.map((module, index) => (
+                                                    <div key={module.id} className="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                                                        <div>
+                                                            <div className="fw-bold">{index + 1}. {module.name}</div>
+                                                            <span className={`badge bg-${module.color}`}>{module.status}</span>
+                                                        </div>
+                                                        <div className="d-flex gap-1">
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-sm btn-outline-secondary"
+                                                                onClick={() => moveModuleUp(index)}
+                                                                disabled={index === 0}
+                                                            >
+                                                                <FontAwesomeIcon icon={faArrowUp} />
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-sm btn-outline-secondary"
+                                                                onClick={() => moveModuleDown(index)}
+                                                                disabled={index === selectedModules.length - 1}
+                                                            >
+                                                                <FontAwesomeIcon icon={faArrowDown} />
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-sm btn-outline-danger"
+                                                                onClick={() => removeModule(module.id)}
+                                                            >
+                                                                <FontAwesomeIcon icon={faMinus} />
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ))
+                                            )}
+                                        </div>
+
+                                        <div className="text-center mt-3">
+                                            <button type="button" className="btn btn-link text-primary">
+                                                Show Details
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="d-flex justify-content-between">
+                                <button type="button" className="btn btn-outline-blue ps-4 pe-4">
+                                    Cancel
+                                </button>
+                                <button type="submit" className="btn btn-custom-blue ps-4 pe-4">
+                                    Save & Draft
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default CourseInformationForm;
