@@ -1,0 +1,32 @@
+{
+  "lastLogin": [
+    {
+      "id": 1,
+      "loginTimestamps": [
+        "2025-08-30T10:15:00Z",
+        "2025-09-01T12:20:00Z",
+        "2025-09-02T08:45:00Z"
+      ]
+    }
+  ],
+  "transactions": [
+    {
+      "id": 1,
+      "timestamp": "2025-09-01T09:00:00Z",
+      "type": "CREDIT",
+      "amount": 500,
+      "balanceAfterTransaction": 1500,
+      "mode": "Bank Transfer",
+      "description": "Salary"
+    },
+    {
+      "id": 2,
+      "timestamp": "2025-09-01T14:30:00Z",
+      "type": "DEBIT",
+      "amount": 100,
+      "balanceAfterTransaction": 1400,
+      "mode": "Card",
+      "description": "Groceries"
+    }
+  ]
+}

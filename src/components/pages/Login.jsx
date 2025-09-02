@@ -1,10 +1,8 @@
 import { useForm } from "react-hook-form";
 import { Container, Row, Col, Form, Button, Alert, Card, Spinner } from 'react-bootstrap';
-import fetchAPI from "../../utilities/Fetch";
+import fetchAPI from "../../utilities/fetchAPI";
 import { useState } from "react";
 import { useNavigate } from 'react-router-dom';
-
-
 
 
 const Login = () => {

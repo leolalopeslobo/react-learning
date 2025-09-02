@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Login from './pages/Login';
-import Dashboard from './pages/dashboard';
+import Dashboard from './pages/Dashboard';
 import Transactions from './pages/transaction';
 import NotFound from './pages/NotFound';
-import Sidebar from './shared/sidebar';
+import Sidebar from './shared/Sidebar';
 
 const menuItems = [
   { label: "Home", path: "/dashboard" },
@@ -26,13 +26,13 @@ const AppRouter = () => {
   const blockedSidebar = ["/login", "/register"].includes(location.pathname) || !sidebarPaths.includes(location.pathname);
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
+    <div style={{ display: "flex", minHeight: "100vh", }}>
       <Sidebar
         heading="My App"
         menuItems={menuItems}
         selectedMenu={selectedMenu}
         setSelectedMenu={setSelectedMenu}
-        dontShow={blockedSidebar} // 💡 this drives sidebar visibility
+        dontShow={blockedSidebar} // this drives sidebar visibility
       />
       <div style={{ flex: 1, padding: "20px" }}>
         <Routes>

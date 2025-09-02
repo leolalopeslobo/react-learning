@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { BaseURL } from '../utilities/CommonService'
+import { BaseURL } from './CommonService'
 
 const client = axios.create({
     baseURL: BaseURL

@@ -1,97 +1,6 @@
-// src/components/shared/Sidebar.jsx
-// https://uizard.io/templates/web-app-templates/expense-tracking-web-app/
-
-// import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-// import { faHome, faExchangeAlt, faChartLine, faCog } from "@fortawesome/free-solid-svg-icons";
-// import { useNavigate } from "react-router-dom";
-
-// const iconMap = {
-//   Home: faHome,
-//   Transactions: faExchangeAlt,
-//   Reports: faChartLine,
-//   Settings: faCog,
-// };
-
-// export default function Sidebar({ 
-//   heading = "Dashboard", 
-//   menuItems = [], 
-//   selectedMenu, 
-//   setSelectedMenu, 
-//   dontShow = false
-// }) {
-//   const navigate = useNavigate();
-
-//   if (dontShow) return null;
-
-//   return (
-//     <div
-//       style={{
-//         backgroundColor: "#f9f9f9",  // light grey background
-//         width: "100%",
-//         maxWidth: "400px",
-//         padding: "1rem",
-//         color: "#555",  // default dark grey text
-//       }}
-//     >
-//       <h4 style={{ color: "#555", marginBottom: "1rem" }}>{heading}</h4>
-
-//       <ul style={{ listStyle: "none", paddingLeft: 0 }}>
-//         {menuItems
-//           .filter(item => !item.dontShow)
-//           .map((item, idx) => {
-//             const isSelected = selectedMenu === item.label;
-//             return (
-//               <li
-//                 key={idx}
-//                 onClick={() => {
-//                   setSelectedMenu(item.label);
-//                   navigate(item.path);
-//                 }}
-//                 style={{
-//                   cursor: "pointer",
-//                   display: "flex",
-//                   alignItems: "center",
-//                   marginBottom: "1rem",
-//                   fontWeight: isSelected ? "bold" : "normal",
-//                   color: isSelected ? "#000" : "#555", // black if selected, else dark grey
-//                 }}
-//               >
-//                 <FontAwesomeIcon
-//                   icon={iconMap[item.label] || faCog}
-//                   style={{
-//                     marginRight: "0.5rem",
-//                     color: "#000",  // icons always black
-//                   }}
-//                 />
-//                 {item.label}
-//               </li>
-//             );
-//           })}
-//       </ul>
-//     </div>
-//   );
-// }
-
-
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faHome,
-  faExchangeAlt,
-  faChartLine,
-  faCog,
-  faBuilding,
-  faFolder,
-  faUserCircle,
-  faChevronUp,
-  faChevronDown,
-  faSignOutAlt,
-  faUsers,
-  faBell,
-  faCreditCard,
-  faStar,
-  faUser,
-} from "@fortawesome/free-solid-svg-icons";
+import {faHome, faExchangeAlt, faChartLine, faCog, faBuilding, faFolder, faUserCircle, faChevronUp, faChevronDown, faSignOutAlt, faUsers, faBell, faCreditCard, faStar, faUser } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 
 const iconMap = {
@@ -111,13 +20,14 @@ export default function Sidebar({
   setSelectedMenu,
   dontShow = false,
 }) {
+  console.log("Sidebar rendered");
   const navigate = useNavigate();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   if (dontShow) return null;
 
   return (
-    <div
+    <div 
       style={{
         width: "260px",
         height: "100vh",
@@ -127,6 +37,7 @@ export default function Sidebar({
         backgroundColor: "#fff",
         borderRight: "1px solid #e5e7eb",
       }}
+
     >
       {/* Top Section */}
       <div>
